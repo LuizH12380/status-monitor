@@ -39,7 +39,9 @@ describe("serialização", () => {
   it("grava uma checagem por linha e relê o mesmo conteúdo", () => {
     const h = { version: 1 as const, checks: [check("a", NOW - 1000), check("b", NOW, false)] };
     const text = serializeHistory(h);
-    expect(text.trim().split("\n")).toHaveLength(6);
+    const lines = text.trim().split("\n");
+    expect(lines).toHaveLength(7);
+    expect(lines.filter((l) => l.includes("\"target\""))).toHaveLength(2);
     expect(parseHistory(text)).toEqual(h);
   });
 

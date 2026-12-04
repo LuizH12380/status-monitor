@@ -1,0 +1,13 @@
+{
+  "settings": {
+    "timeoutMs": 10000,
+    "retentionDays": 7,
+    "incidentMinFailures": 2,
+    "degradedLatencyMs": 2000
+  },
+  "targets": [
+    { "id": "example-com", "name": "Example Domain", "url": "https://example.com" },
+    { "id": "github-status", "name": "GitHub Status", "url": "https://www.githubstatus.com" },
+    { "id": "cloudflare-dns", "name": "Cloudflare 1.1.1.1", "url": "https://1.1.1.1" }
+  ]
+}
