@@ -1,0 +1,75 @@
+name: Monitor
+
+on:
+  schedule:
+    # A cada 30 min. O agendador do GitHub pode atrasar ou pular execuções.
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "config/**"
+      - ".github/workflows/monitor.yml"
+
+# Uma execução por vez: evita corrida no commit de data/history.json.
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Checa alvos
+        run: npm run check
+      - name: Comita histórico
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add data/history.json data/summary.json
+          if git diff --cached --quiet; then
+            echo "Sem mudanças no histórico."
+            exit 0
+          fi
+          git commit -m "chore(data): atualiza histórico de checagens [skip ci]"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            echo "Push falhou (tentativa $attempt), tentando de novo..."
+            sleep $((attempt * 5))
+          done
+          exit 1
+      - name: Monta site
+        run: |
+          mkdir -p _site/data
+          cp -r site/. _site/
+          cp data/history.json data/summary.json _site/data/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
