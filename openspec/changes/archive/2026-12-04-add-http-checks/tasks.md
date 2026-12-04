@@ -23,5 +23,5 @@
 
 ## 5. Automação
 
-- [ ] 5.1 Workflow `ci.yml` com lint, testes e `openspec validate --all --strict`
-- [ ] 5.2 Workflow `monitor.yml` agendado que comita o histórico e publica no GitHub Pages; disparar manualmente e verificar a URL
+- [x] 5.1 Workflow `ci.yml` com lint, testes e `openspec validate --all --strict`
+- [x] 5.2 Workflow `monitor.yml` agendado que comita o histórico e publica no GitHub Pages; disparar manualmente e verificar a URL
