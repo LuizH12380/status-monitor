@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "checks": [
+    {"target":"example-com","t":"2026-12-04T17:49:48.868Z","ok":true,"status":200,"latencyMs":123},
+    {"target":"github-status","t":"2026-12-04T17:49:48.910Z","ok":true,"status":200,"latencyMs":154},
+    {"target":"cloudflare-dns","t":"2026-12-04T17:49:48.912Z","ok":true,"status":200,"latencyMs":156}
+  ]
+}
