@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Status Monitor</title>
+    <meta name="description" content="Disponibilidade, latência e incidentes de alvos públicos de exemplo, checados pelo GitHub Actions." />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Status Monitor</h1>
+      <p id="overall" class="overall overall--unknown" role="status">Carregando…</p>
+      <p class="meta">
+        Última atualização: <time id="generated-at">—</time> ·
+        <span id="settings"></span>
+      </p>
+    </header>
+    <main id="targets" aria-live="polite"></main>
+    <footer>
+      <p>
+        Checagens a cada ~30 min pelo GitHub Actions (o agendador pode atrasar). Uptime é amostral.
+        <a href="https://github.com/LuizH12380/status-monitor">Código-fonte</a> ·
+        <a href="data/history.json">history.json</a> ·
+        <a href="data/summary.json">summary.json</a>
+      </p>
+    </footer>
+    <template id="target-card">
+      <article class="card">
+        <header class="card__header">
+          <span class="badge"></span>
+          <h2 class="card__name"></h2>
+          <a class="card__url" rel="noopener"></a>
+        </header>
+        <dl class="stats">
+          <div><dt>Uptime 24h</dt><dd data-field="uptime24h"></dd></div>
+          <div><dt>Uptime 7d</dt><dd data-field="uptime7d"></dd></div>
+          <div><dt>Latência média 24h</dt><dd data-field="latency"></dd></div>
+          <div><dt>Última checagem</dt><dd data-field="last"></dd></div>
+        </dl>
+        <div class="bars" role="img"></div>
+        <details class="incidents">
+          <summary></summary>
+          <ul></ul>
+        </details>
+      </article>
+    </template>
+    <noscript>Esta página precisa de JavaScript para ler data/summary.json.</noscript>
+  </body>
+</html>
