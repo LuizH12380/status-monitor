@@ -1,0 +1,28 @@
+{
+  "name": "status-monitor",
+  "version": "0.1.0",
+  "description": "Página de status estática que checa URLs e mostra disponibilidade e incidentes, rodando só com GitHub Actions + GitHub Pages.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "Luiz Henrique de Jesus",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "check": "node src/cli/check.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint . && tsc --noEmit",
+    "serve": "node src/cli/serve.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.7",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

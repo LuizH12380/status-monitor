@@ -1,0 +1,38 @@
+schema: spec-driven
+
+context: |
+  Language: Portuguese
+  All artifacts must be written in Portuguese.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Projeto: status-monitor, página de status estática sem servidor.
+  Stack: Node 22 (type stripping nativo, sem build) + TypeScript estrito, vitest, ESLint (typescript-eslint).
+  Execução: GitHub Actions agendado roda `npm run check`, comita data/history.json e publica site/ no GitHub Pages.
+  Convenções:
+    - Núcleo puro em src/core (sem I/O, sem relógio global: `now` é parâmetro); I/O só em src/cli.
+    - fetch é injetado; testes nunca acessam a rede.
+    - TDD: teste primeiro; cada requisito da spec tem ao menos um teste.
+    - Limites explícitos: timeout por requisição, janela de retenção do histórico, limiar de incidente.
+    - Alvos apenas públicos de exemplo (example.com, 1.1.1.1 etc.); nada de serviços reais de empresas.
+    - Commits em português no padrão Conventional Commits.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
