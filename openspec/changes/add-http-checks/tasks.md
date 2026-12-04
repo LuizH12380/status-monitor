@@ -2,24 +2,24 @@
 
 ## 1. Configuração
 
-- [ ] 1.1 Escrever testes de validação da config (URL http/https, ids únicos, timeout entre 1 e 30 s, padrões) e implementar `parseConfig`
-- [ ] 1.2 Criar `config/targets.json` com alvos públicos de exemplo
+- [x] 1.1 Escrever testes de validação da config (URL http/https, ids únicos, timeout entre 1 e 30 s, padrões) e implementar `parseConfig`
+- [x] 1.2 Criar `config/targets.json` com alvos públicos de exemplo
 
 ## 2. Checagem HTTP
 
-- [ ] 2.1 Escrever testes de `checkTarget` com fetch falso (2xx/3xx ok, 5xx falha, erro de rede, timeout) e implementar
+- [x] 2.1 Escrever testes de `checkTarget` com fetch falso (2xx/3xx ok, 5xx falha, erro de rede, timeout) e implementar
 
 ## 3. Histórico e métricas
 
-- [ ] 3.1 Testar e implementar retenção (`appendAndPrune`)
-- [ ] 3.2 Testar e implementar uptime por janela e latência média
-- [ ] 3.3 Testar e implementar detecção de incidentes (limiar, em andamento, resolvido)
-- [ ] 3.4 Testar e implementar status atual e `buildSummary`
+- [x] 3.1 Testar e implementar retenção (`appendAndPrune`)
+- [x] 3.2 Testar e implementar uptime por janela e latência média
+- [x] 3.3 Testar e implementar detecção de incidentes (limiar, em andamento, resolvido)
+- [x] 3.4 Testar e implementar status atual e `buildSummary`
 
 ## 4. CLI e site
 
-- [ ] 4.1 Implementar `npm run check` (lê config, checa, grava `data/history.json` e `data/summary.json`) e verificar execução real local
-- [ ] 4.2 Criar página em `site/` que lê `summary.json` e verificar manualmente no navegador local
+- [x] 4.1 Implementar `npm run check` (lê config, checa, grava `data/history.json` e `data/summary.json`) e verificar execução real local
+- [x] 4.2 Criar página em `site/` que lê `summary.json` e verificar manualmente no navegador local
 
 ## 5. Automação
 
