@@ -1,0 +1,71 @@
+{
+  "generatedAt": "2026-12-04T17:49:49.068Z",
+  "settings": {
+    "timeoutMs": 10000,
+    "retentionDays": 7,
+    "incidentMinFailures": 2,
+    "degradedLatencyMs": 2000
+  },
+  "targets": [
+    {
+      "id": "example-com",
+      "name": "Example Domain",
+      "url": "https://example.com",
+      "status": "up",
+      "lastCheck": {
+        "t": "2026-12-04T17:49:48.868Z",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 123
+      },
+      "uptime24h": 1,
+      "uptime7d": 1,
+      "avgLatency24hMs": 123,
+      "checks24h": 1,
+      "incidents": [],
+      "recent": [
+        true
+      ]
+    },
+    {
+      "id": "github-status",
+      "name": "GitHub Status",
+      "url": "https://www.githubstatus.com",
+      "status": "up",
+      "lastCheck": {
+        "t": "2026-12-04T17:49:48.910Z",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 154
+      },
+      "uptime24h": 1,
+      "uptime7d": 1,
+      "avgLatency24hMs": 154,
+      "checks24h": 1,
+      "incidents": [],
+      "recent": [
+        true
+      ]
+    },
+    {
+      "id": "cloudflare-dns",
+      "name": "Cloudflare 1.1.1.1",
+      "url": "https://1.1.1.1",
+      "status": "up",
+      "lastCheck": {
+        "t": "2026-12-04T17:49:48.912Z",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 156
+      },
+      "uptime24h": 1,
+      "uptime7d": 1,
+      "avgLatency24hMs": 156,
+      "checks24h": 1,
+      "incidents": [],
+      "recent": [
+        true
+      ]
+    }
+  ]
+}
