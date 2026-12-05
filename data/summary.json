@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T17:49:49.068Z",
+  "generatedAt": "2026-12-05T00:39:52.878Z",
   "settings": {
     "timeoutMs": 10000,
     "retentionDays": 7,
@@ -13,17 +13,18 @@
       "url": "https://example.com",
       "status": "up",
       "lastCheck": {
-        "t": "2026-12-04T17:49:48.868Z",
+        "t": "2026-12-05T00:39:52.716Z",
         "ok": true,
         "status": 200,
-        "latencyMs": 123
+        "latencyMs": 74
       },
       "uptime24h": 1,
       "uptime7d": 1,
-      "avgLatency24hMs": 123,
-      "checks24h": 1,
+      "avgLatency24hMs": 99,
+      "checks24h": 2,
       "incidents": [],
       "recent": [
+        true,
         true
       ]
     },
@@ -33,17 +34,18 @@
       "url": "https://www.githubstatus.com",
       "status": "up",
       "lastCheck": {
-        "t": "2026-12-04T17:49:48.910Z",
+        "t": "2026-12-05T00:39:52.752Z",
         "ok": true,
         "status": 200,
-        "latencyMs": 154
+        "latencyMs": 125
       },
       "uptime24h": 1,
       "uptime7d": 1,
-      "avgLatency24hMs": 154,
-      "checks24h": 1,
+      "avgLatency24hMs": 140,
+      "checks24h": 2,
       "incidents": [],
       "recent": [
+        true,
         true
       ]
     },
@@ -53,17 +55,18 @@
       "url": "https://1.1.1.1",
       "status": "up",
       "lastCheck": {
-        "t": "2026-12-04T17:49:48.912Z",
+        "t": "2026-12-05T00:39:52.754Z",
         "ok": true,
         "status": 200,
-        "latencyMs": 156
+        "latencyMs": 76
       },
       "uptime24h": 1,
       "uptime7d": 1,
-      "avgLatency24hMs": 156,
-      "checks24h": 1,
+      "avgLatency24hMs": 116,
+      "checks24h": 2,
       "incidents": [],
       "recent": [
+        true,
         true
       ]
     }
