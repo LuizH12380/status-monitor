@@ -43,8 +43,8 @@ describe("createGitHubIssueTracker", () => {
       { number: 1, title: "issue", body: "corpo" },
       { number: 4, title: "label como string", body: null },
     ]);
-    // Sem `labels=` na query: o filtro por label da API é eventualmente consistente
-    // (issue recém-criada some por ~1 s), o que causaria duplicatas.
+    // Sem `labels=` na query: o filtro por label da API demorou ~1-2 s para incluir
+    // uma issue recém-criada no teste ponta a ponta.
     expect(calls[0]).toMatchObject({
       url: "https://api.github.com/repos/owner/repo/issues?state=open&per_page=100",
       method: "GET",

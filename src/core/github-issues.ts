@@ -55,10 +55,16 @@ export function createGitHubIssueTracker(opts: GitHubTrackerOptions): IssueTrack
 
   return {
     async listOpen(label) {
-      const raw = (await call("GET", `${prefix}/issues?state=open&labels=${encodeURIComponent(label)}&per_page=100`)) as Array<
-        OpenIssue & { pull_request?: unknown }
+      // Filtra a label localmente: no teste ponta a ponta o filtro `labels=` da API omitiu uma
+      // issue recém-criada por ~1-2 s. A listagem toda também é eventualmente consistente
+      // (segundos); o intervalo de 30 min + `concurrency` do workflow cobre essa janela.
+      const raw = (await call("GET", `${prefix}/issues?state=open&per_page=100`)) as Array<
+        OpenIssue & { pull_request?: unknown; labels?: Array<string | { name?: string }> }
       >;
-      return raw.filter((i) => !i.pull_request).map(({ number, title, body }) => ({ number, title, body: body ?? null }));
+      const hasLabel = (i: (typeof raw)[number]) => (i.labels ?? []).some((l) => (typeof l === "string" ? l : l.name) === label);
+      return raw
+        .filter((i) => !i.pull_request && hasLabel(i))
+        .map(({ number, title, body }) => ({ number, title, body: body ?? null }));
     },
     async ensureLabel(label) {
       // 422 = label já existe.
