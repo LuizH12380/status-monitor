@@ -26,7 +26,7 @@ O monitor já calcula incidentes (`detectIncidents`, sequência de ≥ `incident
 - **Ordem determinística:** ações seguem a ordem dos alvos na config.
 - **Interface `IssueTracker`:** `listOpen(label)`, `ensureLabel(label)`, `create(...)`, `comment(n, body)`, `close(n)`. Implementações: `createGitHubIssueTracker({ fetch, token, repo })` (REST v3) e um dublê em memória nos testes.
 - **Falhas de API:** respostas não-2xx viram erro com status e caminho; o job `alerts` falha visivelmente, mas roda separado de `check`/`deploy`, então a página continua sendo publicada.
-- **Paginação:** lista até 100 issues abertas com a label (uma página); suficiente para poucos alvos.
+- **Listagem:** `GET /issues?state=open&per_page=100` com filtro de label feito localmente. No teste ponta a ponta o parâmetro `labels=` da API omitiu uma issue recém-criada por ~1-2 s (e gerou uma duplicata); a listagem geral também é eventualmente consistente por segundos, o que o intervalo de 30 min e o `concurrency` do workflow cobrem. Limite: uma página (100 issues abertas no repo).
 
 ## Risks / Trade-offs
 
