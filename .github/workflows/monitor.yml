@@ -39,7 +39,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
-          git add data/history.json data/summary.json
+          git add data/history.json data/summary.json data/badges
           if git diff --cached --quiet; then
             echo "Sem mudanças no histórico."
             exit 0
@@ -56,9 +56,42 @@ jobs:
           mkdir -p _site/data
           cp -r site/. _site/
           cp data/history.json data/summary.json _site/data/
+          cp -r data/badges _site/data/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+      - name: Guarda summary para o job de alertas
+        uses: actions/upload-artifact@v7
+        with:
+          name: summary
+          path: data/summary.json
+          retention-days: 1
+
+  # Separado de check/deploy: só este job recebe issues: write, e uma falha da API
+  # de issues não impede a publicação da página.
+  alerts:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: summary
+          path: data
+      - name: Abre/fecha issues de incidente
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATUS_PAGE_URL: https://luizh12380.github.io/status-monitor/
+        run: npm run alerts
 
   deploy:
     needs: check
