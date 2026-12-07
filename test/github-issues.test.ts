@@ -27,18 +27,26 @@ function fakeFetch(...responses: Array<{ status: number; json?: unknown }>) {
 const make = (fetch: ApiFetch) => createGitHubIssueTracker({ fetch, token: "t0k3n", repo: "owner/repo" });
 
 describe("createGitHubIssueTracker", () => {
-  it("lista issues abertas com a label, autenticado, e descarta pull requests", async () => {
+  it("lista issues abertas com a label (filtro local), autenticado, e descarta pull requests", async () => {
+    const incident = [{ name: "incident" }];
     const { fetch, calls } = fakeFetch({
       status: 200,
       json: [
-        { number: 1, title: "issue", body: "corpo" },
-        { number: 2, title: "pr", body: null, pull_request: { url: "x" } },
+        { number: 1, title: "issue", body: "corpo", labels: incident },
+        { number: 2, title: "pr", body: null, labels: incident, pull_request: { url: "x" } },
+        { number: 3, title: "sem label", body: "corpo", labels: [{ name: "bug" }] },
+        { number: 4, title: "label como string", body: null, labels: ["incident"] },
       ],
     });
     const issues = await make(fetch).listOpen("incident");
-    expect(issues).toEqual([{ number: 1, title: "issue", body: "corpo" }]);
+    expect(issues).toEqual([
+      { number: 1, title: "issue", body: "corpo" },
+      { number: 4, title: "label como string", body: null },
+    ]);
+    // Sem `labels=` na query: o filtro por label da API é eventualmente consistente
+    // (issue recém-criada some por ~1 s), o que causaria duplicatas.
     expect(calls[0]).toMatchObject({
-      url: "https://api.github.com/repos/owner/repo/issues?state=open&labels=incident&per_page=100",
+      url: "https://api.github.com/repos/owner/repo/issues?state=open&per_page=100",
       method: "GET",
     });
     expect(calls[0]?.headers).toMatchObject({
