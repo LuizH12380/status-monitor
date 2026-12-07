@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-uptime-badge. Update Purpose after archive.
+Expõe o uptime de 7 dias, geral e por alvo, como JSON no formato endpoint do shields.io, para exibir badges reais em qualquer Markdown.
 
 ## Requirements
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-incident-issues. Update Purpose after archive.
+Avisa sobre quedas abrindo automaticamente uma issue do GitHub por alvo em incidente e fechando-a com comentário quando o alvo volta, sem duplicatas e com o menor privilégio possível no workflow.
 
 ## Requirements
 
