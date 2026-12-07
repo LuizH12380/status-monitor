@@ -18,6 +18,11 @@ export function uptime(checks: readonly CheckResult[], now: number, windowMs: nu
   return sample.filter((c) => c.ok).length / sample.length;
 }
 
+/** Uptime agregado de todos os alvos: soma as amostras (não é média das médias por alvo). */
+export function overallUptime(checks: readonly CheckResult[], now: number, windowMs: number): number | null {
+  return uptime(checks, now, windowMs);
+}
+
 /** Latência média (ms, arredondada) das checagens bem-sucedidas na janela; null se nenhuma. */
 export function averageLatency(checks: readonly CheckResult[], now: number, windowMs: number): number | null {
   const sample = inWindow(checks, now, windowMs).filter((c) => c.ok);
