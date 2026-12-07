@@ -14,7 +14,7 @@ export interface CheckDeps {
   userAgent?: string;
 }
 
-const DEFAULT_USER_AGENT = "status-monitor/0.1 (+https://github.com/LuizH12380/status-monitor)";
+const DEFAULT_USER_AGENT = "status-monitor/0.2 (+https://github.com/LuizH12380/status-monitor)";
 
 /** Faz um GET no alvo com timeout explícito. Nunca lança: falhas viram CheckResult com ok=false. */
 export async function checkTarget(target: Target, deps: CheckDeps): Promise<CheckResult> {
