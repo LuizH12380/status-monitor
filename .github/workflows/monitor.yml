@@ -36,19 +36,28 @@ jobs:
       - name: Checa alvos
         run: npm run check
       - name: Comita histórico
+        # data/*.json é gerado: em vez de rebase (que conflita quando outro run comitou
+        # dados antes), volta para o main atual, refaz a checagem e comita de novo.
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
-          git add data/history.json data/summary.json data/badges
-          if git diff --cached --quiet; then
-            echo "Sem mudanças no histórico."
-            exit 0
-          fi
-          git commit -m "chore(data): atualiza histórico de checagens [skip ci]"
+          commit_data() {
+            git add data/history.json data/summary.json data/badges
+            if git diff --cached --quiet; then
+              echo "Sem mudanças no histórico."
+              return 1
+            fi
+            git commit -m "chore(data): atualiza histórico de checagens [skip ci]"
+          }
+          commit_data || exit 0
           for attempt in 1 2 3; do
-            git pull --rebase origin main && git push origin HEAD:main && exit 0
-            echo "Push falhou (tentativa $attempt), tentando de novo..."
+            git push origin HEAD:main && exit 0
+            echo "Push falhou (tentativa $attempt); refazendo a checagem sobre o main atual..."
             sleep $((attempt * 5))
+            git fetch origin main
+            git reset --hard origin/main
+            npm run check
+            commit_data || exit 0
           done
           exit 1
       - name: Monta site
