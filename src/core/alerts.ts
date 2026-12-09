@@ -58,15 +58,17 @@ function openBody(t: TargetSummary, opts: PlanOptions): string {
   return lines.join("\n");
 }
 
-function closeComment(t: TargetSummary): string {
+function closeComment(t: TargetSummary, minSuccesses: number): string {
   const incident = t.incidents[0];
   if (incident && !incident.ongoing && incident.resolvedAt) {
-    return [
+    const lines = [
       `Resolvido: **${t.name}** voltou a responder em ${incident.resolvedAt}.`,
       "",
       `- Duração: ${fmtDuration(incident.start, incident.resolvedAt)}`,
-      `- ${incident.failures} falhas consecutivas (último erro: ${incident.lastError ?? "—"})`,
-    ].join("\n");
+      `- ${incident.failures} falhas (último erro: ${incident.lastError ?? "—"})`,
+    ];
+    if (minSuccesses > 1) lines.push(`- Fechado após ${minSuccesses} checagens bem-sucedidas seguidas (histerese)`);
+    return lines.join("\n");
   }
   return `Resolvido: **${t.name}** voltou a responder em ${t.lastCheck?.t ?? "—"}.`;
 }
@@ -79,13 +81,17 @@ export function planIncidentIssues(summary: Summary, openIssues: readonly OpenIs
     if (id) byTarget.set(id, [...(byTarget.get(id) ?? []), issue.number]);
   }
 
+  // summary.json anterior à v0.3.0 não tem incidentMinSuccesses: equivale a 1.
+  const minSuccesses = summary.settings.incidentMinSuccesses ?? 1;
   const actions: IssueAction[] = [];
   for (const t of summary.targets) {
     const existing = byTarget.get(t.id) ?? [];
-    if (existing.length === 0 && t.incidents[0]?.ongoing) {
+    const ongoing = t.incidents[0]?.ongoing === true;
+    if (existing.length === 0 && ongoing) {
       actions.push({ kind: "open", target: t.id, title: `[incident] ${t.name} fora do ar`, body: openBody(t, opts) });
-    } else if (existing.length > 0 && (t.status === "up" || t.status === "degraded")) {
-      const comment = closeComment(t);
+    } else if (existing.length > 0 && !ongoing && (t.status === "up" || t.status === "degraded")) {
+      // Com histerese, o alvo pode estar "up" com o incidente ainda em andamento (em recuperação).
+      const comment = closeComment(t, minSuccesses);
       for (const issue of existing) actions.push({ kind: "close", target: t.id, issue, comment });
     }
   }

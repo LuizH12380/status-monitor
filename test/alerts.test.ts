@@ -19,6 +19,7 @@ const ongoing: Incident = {
   failures: 2,
   ongoing: true,
   lastError: "HTTP 503",
+  recoveryChecks: 0,
 };
 
 const resolved: Incident = {
@@ -28,7 +29,11 @@ const resolved: Incident = {
   failures: 3,
   ongoing: false,
   lastError: "timeout",
+  recoveryChecks: 2,
 };
+
+/** Alvo respondeu de novo, mas ainda não completou incidentMinSuccesses sucessos seguidos. */
+const recovering: Incident = { ...ongoing, recoveryChecks: 1 };
 
 function target(id: string, status: Status, incidents: Incident[] = []): TargetSummary {
   const ok = status === "up" || status === "degraded";
@@ -118,6 +123,21 @@ describe("planIncidentIssues", () => {
     expect(action.comment).toContain("2026-12-07T11:30:00.000Z");
     expect(action.comment).toContain("1 h 30 min");
     expect(action.comment).toContain("3 falhas");
+  });
+
+  it("não fecha enquanto o incidente está em recuperação (histerese)", () => {
+    expect(planIncidentIssues(summary(target("example", "up", [recovering])), [issue(7, "example")])).toEqual([]);
+  });
+
+  it("abre issue se não houver uma, mesmo com o alvo em recuperação (incidente segue em andamento)", () => {
+    const actions = planIncidentIssues(summary(target("example", "up", [recovering])), []);
+    expect(actions.map((a) => a.kind)).toEqual(["open"]);
+  });
+
+  it("cita os sucessos seguidos exigidos no comentário de fechamento", () => {
+    const s = { ...summary(target("example", "up", [resolved])), settings: { ...settings, incidentMinSuccesses: 2 } };
+    const [action] = planIncidentIssues(s, [issue(7, "example")]);
+    expect(action?.kind === "close" && action.comment).toContain("2 checagens bem-sucedidas seguidas");
   });
 
   it("fecha mesmo sem incidente no histórico (ex.: já saiu da retenção)", () => {
