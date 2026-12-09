@@ -6,6 +6,22 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-09
+
+### Added
+
+- Histerese no fechamento de incidentes: novo limite `settings.incidentMinSuccesses` (1–100, padrão 1); o incidente só termina após N sucessos seguidos e falhas no meio da recuperação somam ao mesmo incidente. Este repositório usa 2.
+- Campo `recoveryChecks` nos incidentes e indicação "em recuperação (k/N sucessos)" na página.
+- Percentis de latência (p50/p95, nearest-rank) das últimas 24 h e série de 7 dias em janelas de 6 h em `summary.json` (`latencyP50_24hMs`, `latencyP95_24hMs`, `latencySeries`).
+- Gráfico SVG de latência p50/p95 por alvo na página, em `site/chart.js`, sem biblioteca; geometria testada no vitest.
+- ADR 0003 (histerese) e ADR 0004 (percentis e gráfico).
+
+### Changed
+
+- O job `alerts` só fecha a issue quando o incidente terminou (respeitando a histerese); o comentário de fechamento cita os N sucessos exigidos.
+- `tsconfig.json` com `allowJs` para os testes importarem `site/chart.js`.
+- Dependabot ignora major/minor do `typescript` (peer do typescript-eslint 8.x exige `<6.1`) e major do `@types/node` (acompanha o Node 22).
+
 ## [0.2.0] - 2026-12-07
 
 ### Added
@@ -30,6 +46,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Workflows de CI (lint, testes, `openspec validate`) e de monitoramento agendado a cada 30 min.
 - ADR 0001 (escolha de stack) e spec `http-monitoring`.
 
-[Unreleased]: https://github.com/LuizH12380/status-monitor/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/LuizH12380/status-monitor/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/LuizH12380/status-monitor/releases/tag/v0.3.0
 [0.2.0]: https://github.com/LuizH12380/status-monitor/releases/tag/v0.2.0
 [0.1.0]: https://github.com/LuizH12380/status-monitor/commits/eb5fb13

@@ -1,6 +1,6 @@
 {
   "name": "status-monitor",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Página de status estática que checa URLs e mostra disponibilidade e incidentes, rodando só com GitHub Actions + GitHub Pages.",
   "type": "module",
   "private": true,
