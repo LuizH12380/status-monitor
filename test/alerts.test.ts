@@ -49,9 +49,12 @@ function target(id: string, status: Status, incidents: Incident[] = []): TargetS
     uptime24h: null,
     uptime7d: null,
     avgLatency24hMs: null,
+    latencyP50_24hMs: null,
+    latencyP95_24hMs: null,
     checks24h: 0,
     incidents,
     recent: [],
+    latencySeries: [],
   };
 }
 

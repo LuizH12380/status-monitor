@@ -51,6 +51,14 @@ export interface Incident {
   recoveryChecks: number;
 }
 
+/** Ponto da série de latência: janela de 6 h que começa em t. p50/p95 nulos sem sucessos (n = 0). */
+export interface LatencyPoint {
+  t: string;
+  p50: number | null;
+  p95: number | null;
+  n: number;
+}
+
 export interface TargetSummary {
   id: string;
   name: string;
@@ -60,10 +68,15 @@ export interface TargetSummary {
   uptime24h: number | null;
   uptime7d: number | null;
   avgLatency24hMs: number | null;
+  /** Percentis (nearest-rank) da latência dos sucessos nas últimas 24 h. */
+  latencyP50_24hMs: number | null;
+  latencyP95_24hMs: number | null;
   checks24h: number;
   incidents: Incident[];
   /** Resultado (ok/falha) das últimas checagens, da mais antiga para a mais recente. */
   recent: boolean[];
+  /** p50/p95 dos últimos 7 dias em janelas de 6 h, da mais antiga para a mais recente. */
+  latencySeries: LatencyPoint[];
 }
 
 export interface Summary {

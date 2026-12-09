@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { averageLatency, buildSummary, currentStatus, detectIncidents, uptime } from "../src/core/metrics.ts";
+import { averageLatency, buildSummary, currentStatus, detectIncidents, latencyPercentile, latencySeries, percentile, uptime } from "../src/core/metrics.ts";
 import type { CheckResult } from "../src/core/types.ts";
 
 const MIN = 60_000;
@@ -40,6 +40,48 @@ describe("averageLatency", () => {
 
   it("retorna null sem sucessos", () => {
     expect(averageLatency([fail(NOW)], NOW, DAY)).toBeNull();
+  });
+});
+
+describe("percentile (nearest-rank)", () => {
+  it("p50 e p95 de 100, 200, 300, 400 e 1000 ms", () => {
+    const values = [400, 100, 1000, 300, 200];
+    expect(percentile(values, 0.5)).toBe(300);
+    expect(percentile(values, 0.95)).toBe(1000);
+  });
+
+  it("devolve um valor observado, sem interpolar", () => {
+    expect(percentile([100, 200], 0.5)).toBe(100);
+    expect(percentile([100, 200], 0.95)).toBe(200);
+  });
+
+  it("null para amostra vazia", () => expect(percentile([], 0.5)).toBeNull());
+});
+
+describe("latencyPercentile", () => {
+  it("considera só sucessos dentro da janela", () => {
+    const checks = [ok(NOW - 2 * DAY, 5000), ok(NOW - HOUR, 100), fail(NOW - 30 * MIN), ok(NOW, 300)];
+    expect(latencyPercentile(checks, NOW, DAY, 0.95)).toBe(300);
+    expect(latencyPercentile(checks, NOW, DAY, 0.5)).toBe(100);
+    expect(latencyPercentile([fail(NOW)], NOW, DAY, 0.5)).toBeNull();
+  });
+});
+
+describe("latencySeries", () => {
+  it("gera 28 janelas de 6 h terminando em now, da mais antiga para a mais recente", () => {
+    const series = latencySeries([], NOW);
+    expect(series).toHaveLength(28);
+    expect(series[0]?.t).toBe(at(NOW - 7 * DAY));
+    expect(series[27]?.t).toBe(at(NOW - 6 * HOUR));
+    expect(series.every((p) => p.p50 === null && p.p95 === null && p.n === 0)).toBe(true);
+  });
+
+  it("calcula p50/p95 por janela só com sucessos", () => {
+    const checks = [ok(NOW - HOUR, 100), ok(NOW - 2 * HOUR, 300), fail(NOW - 3 * HOUR), ok(NOW, 200), ok(NOW - 7 * HOUR, 900)];
+    const series = latencySeries(checks, NOW);
+    expect(series[27]).toEqual({ t: at(NOW - 6 * HOUR), p50: 200, p95: 300, n: 3 });
+    expect(series[26]).toEqual({ t: at(NOW - 12 * HOUR), p50: 900, p95: 900, n: 1 });
+    expect(series[25]).toEqual({ t: at(NOW - 18 * HOUR), p50: null, p95: null, n: 0 });
   });
 });
 
@@ -163,9 +205,12 @@ describe("buildSummary", () => {
         uptime24h: 2 / 3,
         uptime7d: 2 / 3,
         avgLatency24hMs: 200,
+        latencyP50_24hMs: 100,
+        latencyP95_24hMs: 300,
         checks24h: 3,
         incidents: [],
         recent: [true, false, true],
+        latencySeries: expect.any(Array),
       },
       {
         id: "b",
@@ -176,11 +221,15 @@ describe("buildSummary", () => {
         uptime24h: null,
         uptime7d: null,
         avgLatency24hMs: null,
+        latencyP50_24hMs: null,
+        latencyP95_24hMs: null,
         checks24h: 0,
         incidents: [],
         recent: [],
+        latencySeries: expect.any(Array),
       },
     ]);
+    expect(s.targets[0]?.latencySeries.at(-1)).toEqual({ t: at(NOW - 6 * HOUR), p50: 100, p95: 300, n: 2 });
   });
 
   it("limita a faixa 'recent' às últimas 48 checagens", () => {

@@ -1,8 +1,10 @@
-import type { CheckResult, Config, History, Incident, Status, Summary, TargetSummary } from "./types.ts";
+import type { CheckResult, Config, History, Incident, LatencyPoint, Status, Summary, TargetSummary } from "./types.ts";
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 const RECENT_LIMIT = 48;
+const SERIES_BUCKET_MS = 6 * HOUR_MS;
+const SERIES_BUCKETS = 28; // 7 dias
 
 const ts = (c: CheckResult) => Date.parse(c.t);
 const byTime = (a: CheckResult, b: CheckResult) => ts(a) - ts(b);
@@ -28,6 +30,38 @@ export function averageLatency(checks: readonly CheckResult[], now: number, wind
   const sample = inWindow(checks, now, windowMs).filter((c) => c.ok);
   if (sample.length === 0) return null;
   return Math.round(sample.reduce((sum, c) => sum + c.latencyMs, 0) / sample.length);
+}
+
+/** Percentil pelo método nearest-rank: o valor na posição ceil(p·n) da amostra ordenada; null se vazia. */
+export function percentile(values: readonly number[], p: number): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const rank = Math.min(sorted.length, Math.max(1, Math.ceil(p * sorted.length)));
+  return sorted[rank - 1] ?? null;
+}
+
+/** Percentil p da latência das checagens bem-sucedidas em (now - windowMs, now]. */
+export function latencyPercentile(checks: readonly CheckResult[], now: number, windowMs: number, p: number): number | null {
+  return percentile(
+    inWindow(checks, now, windowMs).filter((c) => c.ok).map((c) => c.latencyMs),
+    p,
+  );
+}
+
+/** p50/p95 dos sucessos em 28 janelas de 6 h que terminam em now (da mais antiga para a mais recente). */
+export function latencySeries(checks: readonly CheckResult[], now: number): LatencyPoint[] {
+  return Array.from({ length: SERIES_BUCKETS }, (_, i) => {
+    const end = now - (SERIES_BUCKETS - 1 - i) * SERIES_BUCKET_MS;
+    const latencies = inWindow(checks, end, SERIES_BUCKET_MS)
+      .filter((c) => c.ok)
+      .map((c) => c.latencyMs);
+    return {
+      t: new Date(end - SERIES_BUCKET_MS).toISOString(),
+      p50: percentile(latencies, 0.5),
+      p95: percentile(latencies, 0.95),
+      n: latencies.length,
+    };
+  });
 }
 
 /**
@@ -103,9 +137,12 @@ export function buildSummary(config: Config, history: History, now: number): Sum
       uptime24h: uptime(checks, now, DAY_MS),
       uptime7d: uptime(checks, now, 7 * DAY_MS),
       avgLatency24hMs: averageLatency(checks, now, DAY_MS),
+      latencyP50_24hMs: latencyPercentile(checks, now, DAY_MS, 0.5),
+      latencyP95_24hMs: latencyPercentile(checks, now, DAY_MS, 0.95),
       checks24h: inWindow(checks, now, DAY_MS).length,
       incidents: detectIncidents(checks, settings.incidentMinFailures, settings.incidentMinSuccesses),
       recent: checks.slice(-RECENT_LIMIT).map((c) => c.ok),
+      latencySeries: latencySeries(checks, now),
     };
   });
   return { generatedAt: new Date(now).toISOString(), settings, targets };
