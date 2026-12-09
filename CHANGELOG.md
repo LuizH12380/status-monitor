@@ -22,6 +22,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - `tsconfig.json` com `allowJs` para os testes importarem `site/chart.js`.
 - Dependabot ignora major/minor do `typescript` (peer do typescript-eslint 8.x exige `<6.1`) e major do `@types/node` (acompanha o Node 22).
 
+### Fixed
+
+- `monitor.yml`: quando o push de `data/` falha porque outro run comitou antes, o job volta para o `main` atual e refaz a checagem em vez de tentar um rebase que conflitava em `data/*.json` (e pulava o deploy da página).
+
 ## [0.2.0] - 2026-12-07
 
 ### Added
