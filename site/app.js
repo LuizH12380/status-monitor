@@ -1,5 +1,6 @@
 // Lê data/summary.json (gerado por `npm run check`) e renderiza um cartão por alvo.
 // Sem framework: DOM API + textContent (nunca innerHTML com dados).
+import { renderLatencyChart } from "./chart.js";
 
 const LABELS = { up: "Operacional", degraded: "Lento", down: "Fora do ar", unknown: "Sem dados" };
 const REFRESH_MS = 5 * 60 * 1000;
@@ -69,6 +70,7 @@ function renderTarget(target, summary, tpl) {
   set("uptime24h", `${fmtPct(target.uptime24h)} (${target.checks24h} checagens)`);
   set("uptime7d", fmtPct(target.uptime7d));
   set("latency", fmtMs(target.avgLatency24hMs));
+  set("percentiles", `${fmtMs(target.latencyP50_24hMs)} / ${fmtMs(target.latencyP95_24hMs)}`);
   const last = target.lastCheck;
   set("last", last ? `${fmtDate(last.t)} · ${last.status ?? last.error} · ${fmtMs(last.latencyMs)}` : "—");
 
@@ -80,6 +82,15 @@ function renderTarget(target, summary, tpl) {
     if (!ok) bar.className = "fail";
     bar.title = ok ? "ok" : "falha";
     bars.append(bar);
+  }
+
+  // summary.json anterior à v0.3.0 não tem a série; o gráfico só aparece quando ela existe.
+  const figure = node.querySelector(".latency");
+  if (Array.isArray(target.latencySeries)) {
+    const text = `Latência dos últimos 7 dias em janelas de 6 h. 24 h: p50 ${fmtMs(target.latencyP50_24hMs)}, p95 ${fmtMs(target.latencyP95_24hMs)}.`;
+    figure.prepend(renderLatencyChart(target.latencySeries, text));
+  } else {
+    figure.remove();
   }
 
   const details = node.querySelector(".incidents");

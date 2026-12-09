@@ -37,9 +37,17 @@
           <div><dt>Uptime 24h</dt><dd data-field="uptime24h"></dd></div>
           <div><dt>Uptime 7d</dt><dd data-field="uptime7d"></dd></div>
           <div><dt>Latência média 24h</dt><dd data-field="latency"></dd></div>
+          <div><dt>p50 / p95 24h</dt><dd data-field="percentiles"></dd></div>
           <div><dt>Última checagem</dt><dd data-field="last"></dd></div>
         </dl>
         <div class="bars" role="img"></div>
+        <figure class="latency">
+          <figcaption>
+            Latência 7 dias (janelas de 6 h):
+            <span class="legend legend--p50">p50</span>
+            <span class="legend legend--p95">p95</span>
+          </figcaption>
+        </figure>
         <details class="incidents">
           <summary></summary>
           <ul></ul>
