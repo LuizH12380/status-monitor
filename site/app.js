@@ -33,12 +33,19 @@ const OVERALL_TEXT = {
   unknown: "Ainda sem dados",
 };
 
-function renderIncident(incident, generatedAt) {
+function incidentState(incident, minSuccesses) {
+  if (!incident.ongoing) return `resolvido em ${fmtDate(incident.resolvedAt)}`;
+  // recoveryChecks > 0: voltou a responder, mas a histerese ainda não confirmou a recuperação.
+  if (incident.recoveryChecks > 0) return `em recuperação (${incident.recoveryChecks}/${minSuccesses} sucessos)`;
+  return "em andamento";
+}
+
+function renderIncident(incident, summary) {
   const li = document.createElement("li");
-  const end = incident.resolvedAt ?? generatedAt;
+  const end = incident.resolvedAt ?? summary.generatedAt;
   const parts = [
     `${fmtDate(incident.start)}`,
-    incident.ongoing ? "em andamento" : `resolvido em ${fmtDate(incident.resolvedAt)}`,
+    incidentState(incident, summary.settings.incidentMinSuccesses ?? 1),
     `duração ≥ ${fmtDuration(incident.start, end)}`,
     `${incident.failures} falhas`,
   ];
@@ -81,7 +88,7 @@ function renderTarget(target, summary, tpl) {
     n === 0 ? "Nenhum incidente na janela de retenção" : `${n} incidente(s) nos últimos ${summary.settings.retentionDays} dias`;
   if (target.incidents.some((i) => i.ongoing)) details.open = true;
   const list = details.querySelector("ul");
-  for (const incident of target.incidents) list.append(renderIncident(incident, summary.generatedAt));
+  for (const incident of target.incidents) list.append(renderIncident(incident, summary));
   return node;
 }
 
@@ -100,7 +107,8 @@ async function load() {
     time.dateTime = summary.generatedAt;
     const s = summary.settings;
     document.getElementById("settings").textContent =
-      `timeout ${s.timeoutMs / 1000} s · incidente após ${s.incidentMinFailures} falhas seguidas · lento acima de ${s.degradedLatencyMs} ms`;
+      `timeout ${s.timeoutMs / 1000} s · incidente após ${s.incidentMinFailures} falhas seguidas` +
+      ` · encerra após ${s.incidentMinSuccesses ?? 1} sucesso(s) seguido(s) · lento acima de ${s.degradedLatencyMs} ms`;
 
     const tpl = document.getElementById("target-card");
     const main = document.getElementById("targets");
