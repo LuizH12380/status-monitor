@@ -47,6 +47,8 @@ export interface Incident {
   failures: number;
   ongoing: boolean;
   lastError: string | null;
+  /** Sucessos consecutivos desde a última falha (0 enquanto falha; = incidentMinSuccesses ao encerrar). */
+  recoveryChecks: number;
 }
 
 export interface TargetSummary {

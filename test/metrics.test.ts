@@ -62,6 +62,7 @@ describe("detectIncidents", () => {
         failures: 2,
         ongoing: false,
         lastError: "HTTP 500",
+        recoveryChecks: 1,
       },
     ]);
   });
@@ -69,7 +70,56 @@ describe("detectIncidents", () => {
   it("marca incidente em andamento quando as últimas checagens falharam", () => {
     const checks = [ok(base), fail(base + step), fail(base + 2 * step)];
     const [incident] = detectIncidents(checks, 2);
-    expect(incident).toMatchObject({ ongoing: true, resolvedAt: null, failures: 2 });
+    expect(incident).toMatchObject({ ongoing: true, resolvedAt: null, failures: 2, recoveryChecks: 0 });
+  });
+
+  describe("histerese (minSuccesses)", () => {
+    it("um sucesso não encerra quando são exigidos 2", () => {
+      const checks = [ok(base), fail(base + step), fail(base + 2 * step), ok(base + 3 * step)];
+      const [incident] = detectIncidents(checks, 2, 2);
+      expect(incident).toMatchObject({ ongoing: true, resolvedAt: null, failures: 2, recoveryChecks: 1 });
+      expect(incident?.lastFailure).toBe(at(base + 2 * step));
+    });
+
+    it("encerra no primeiro sucesso da sequência de N", () => {
+      const checks = [fail(base), fail(base + step), ok(base + 2 * step), ok(base + 3 * step), ok(base + 4 * step)];
+      expect(detectIncidents(checks, 2, 2)).toEqual([
+        {
+          start: at(base),
+          lastFailure: at(base + step),
+          resolvedAt: at(base + 2 * step),
+          failures: 2,
+          ongoing: false,
+          lastError: "HTTP 500",
+          recoveryChecks: 2,
+        },
+      ]);
+    });
+
+    it("alvo oscilando vira um único incidente com todas as falhas", () => {
+      // 10:00 F, 10:30 F, 11:00 OK, 11:30 F, 12:00 OK, 12:30 OK
+      const t0 = Date.parse("2026-12-04T10:00:00.000Z");
+      const checks = [fail(t0), fail(t0 + step), ok(t0 + 2 * step), fail(t0 + 3 * step), ok(t0 + 4 * step), ok(t0 + 5 * step)];
+      const incidents = detectIncidents(checks, 2, 2);
+      expect(incidents).toHaveLength(1);
+      expect(incidents[0]).toMatchObject({
+        start: "2026-12-04T10:00:00.000Z",
+        lastFailure: "2026-12-04T11:30:00.000Z",
+        resolvedAt: "2026-12-04T12:00:00.000Z",
+        failures: 3,
+        ongoing: false,
+      });
+    });
+
+    it("sem histerese o mesmo padrão gera incidente resolvido e falha isolada ignorada", () => {
+      const t0 = Date.parse("2026-12-04T10:00:00.000Z");
+      const checks = [fail(t0), fail(t0 + step), ok(t0 + 2 * step), fail(t0 + 3 * step), ok(t0 + 4 * step), ok(t0 + 5 * step)];
+      expect(detectIncidents(checks, 2, 1).map((i) => i.failures)).toEqual([2]);
+    });
+
+    it("histerese não afeta a abertura: falhas antes do limiar não viram incidente", () => {
+      expect(detectIncidents([ok(base), fail(base + step), ok(base + 2 * step)], 2, 3)).toEqual([]);
+    });
   });
 
   it("com limiar 1 uma falha isolada já é incidente", () => {

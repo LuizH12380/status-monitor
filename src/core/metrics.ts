@@ -31,35 +31,53 @@ export function averageLatency(checks: readonly CheckResult[], now: number, wind
 }
 
 /**
- * Incidente = sequência máxima de falhas consecutivas com tamanho >= minFailures.
- * Retorna do mais recente para o mais antigo.
+ * Incidente = sequência de >= minFailures falhas consecutivas. Com histerese, só termina após
+ * minSuccesses sucessos consecutivos; falhas no meio da recuperação continuam o mesmo incidente.
+ * resolvedAt é o primeiro sucesso da sequência que encerrou. Retorna do mais recente para o mais antigo.
  */
-export function detectIncidents(checks: readonly CheckResult[], minFailures: number): Incident[] {
+export function detectIncidents(checks: readonly CheckResult[], minFailures: number, minSuccesses = 1): Incident[] {
   const sorted = [...checks].sort(byTime);
   const incidents: Incident[] = [];
   let run: CheckResult[] = [];
-
-  const close = (resolvedBy: CheckResult | null) => {
-    const first = run[0];
-    const last = run[run.length - 1];
-    if (first && last && run.length >= minFailures) {
-      incidents.push({
-        start: first.t,
-        lastFailure: last.t,
-        resolvedAt: resolvedBy ? resolvedBy.t : null,
-        failures: run.length,
-        ongoing: resolvedBy === null,
-        lastError: last.error ?? null,
-      });
-    }
-    run = [];
-  };
+  let open: Incident | null = null;
+  let recovery: CheckResult[] = [];
 
   for (const c of sorted) {
-    if (c.ok) close(c);
-    else run.push(c);
+    if (!c.ok) {
+      recovery = [];
+      if (open) {
+        open.failures += 1;
+        open.lastFailure = c.t;
+        open.lastError = c.error ?? null;
+        continue;
+      }
+      run.push(c);
+      const first = run[0];
+      if (first && run.length >= minFailures) {
+        open = {
+          start: first.t,
+          lastFailure: c.t,
+          resolvedAt: null,
+          failures: run.length,
+          ongoing: true,
+          lastError: c.error ?? null,
+          recoveryChecks: 0,
+        };
+        run = [];
+      }
+      continue;
+    }
+    run = [];
+    if (!open) continue;
+    recovery.push(c);
+    const firstOk = recovery[0];
+    if (firstOk && recovery.length >= minSuccesses) {
+      incidents.push({ ...open, resolvedAt: firstOk.t, ongoing: false, recoveryChecks: recovery.length });
+      open = null;
+      recovery = [];
+    }
   }
-  if (run.length) close(null);
+  if (open) incidents.push({ ...open, recoveryChecks: recovery.length });
   return incidents.reverse();
 }
 
@@ -86,7 +104,7 @@ export function buildSummary(config: Config, history: History, now: number): Sum
       uptime7d: uptime(checks, now, 7 * DAY_MS),
       avgLatency24hMs: averageLatency(checks, now, DAY_MS),
       checks24h: inWindow(checks, now, DAY_MS).length,
-      incidents: detectIncidents(checks, settings.incidentMinFailures),
+      incidents: detectIncidents(checks, settings.incidentMinFailures, settings.incidentMinSuccesses),
       recent: checks.slice(-RECENT_LIMIT).map((c) => c.ok),
     };
   });
