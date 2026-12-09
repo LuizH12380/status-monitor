@@ -25,5 +25,5 @@ Incidentes já eram detectados (sequência de ≥ `incidentMinFailures` falhas) 
 
 - Notificações, histórico, comentários e links de incidente ficam no próprio GitHub, sem custo.
 - A listagem de issues da API é eventualmente consistente (segundos); execuções seguidas sem intervalo podem duplicar. O agendamento de 30 min e o `concurrency` do workflow tornam isso improvável.
-- Um alvo que oscila abre e fecha issues repetidamente; histerese de fechamento fica no roadmap.
+- Um alvo que oscila abre e fecha issues repetidamente; mitigado pela histerese da [ADR 0003](0003-histerese-no-fechamento-de-incidentes.md) (v0.3.0).
 - Issues de alvos removidos da config ficam abertas para decisão humana.
