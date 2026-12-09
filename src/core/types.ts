@@ -11,6 +11,8 @@ export interface Settings {
   retentionDays: number;
   /** Falhas consecutivas necessárias para abrir um incidente. */
   incidentMinFailures: number;
+  /** Sucessos consecutivos necessários para encerrar um incidente (histerese). */
+  incidentMinSuccesses: number;
   /** Latência acima da qual um sucesso conta como "degraded", em ms. */
   degradedLatencyMs: number;
 }

@@ -93,7 +93,7 @@ describe("currentStatus", () => {
 describe("buildSummary", () => {
   it("gera um item por alvo configurado, inclusive sem dados", () => {
     const config = {
-      settings: { timeoutMs: 10000, retentionDays: 7, incidentMinFailures: 2, degradedLatencyMs: 2000 },
+      settings: { timeoutMs: 10000, retentionDays: 7, incidentMinFailures: 2, incidentMinSuccesses: 1, degradedLatencyMs: 2000 },
       targets: [
         { id: "a", name: "Alvo A", url: "https://example.com" },
         { id: "b", name: "Alvo B", url: "https://example.org" },
@@ -135,7 +135,7 @@ describe("buildSummary", () => {
 
   it("limita a faixa 'recent' às últimas 48 checagens", () => {
     const config = {
-      settings: { timeoutMs: 10000, retentionDays: 7, incidentMinFailures: 2, degradedLatencyMs: 2000 },
+      settings: { timeoutMs: 10000, retentionDays: 7, incidentMinFailures: 2, incidentMinSuccesses: 1, degradedLatencyMs: 2000 },
       targets: [{ id: "a", name: "A", url: "https://example.com" }],
     };
     const checks = Array.from({ length: 60 }, (_, i) => ok(NOW - (59 - i) * MIN));

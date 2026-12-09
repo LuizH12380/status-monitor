@@ -10,6 +10,7 @@ describe("parseConfig", () => {
       timeoutMs: 10000,
       retentionDays: 7,
       incidentMinFailures: 2,
+      incidentMinSuccesses: 1,
       degradedLatencyMs: 2000,
     });
     expect(DEFAULT_SETTINGS.timeoutMs).toBe(10000);
@@ -17,10 +18,10 @@ describe("parseConfig", () => {
 
   it("mantém limites informados", () => {
     const cfg = parseConfig({
-      settings: { timeoutMs: 5000, retentionDays: 3, incidentMinFailures: 1, degradedLatencyMs: 800 },
+      settings: { timeoutMs: 5000, retentionDays: 3, incidentMinFailures: 1, incidentMinSuccesses: 3, degradedLatencyMs: 800 },
       targets: [target("a")],
     });
-    expect(cfg.settings).toEqual({ timeoutMs: 5000, retentionDays: 3, incidentMinFailures: 1, degradedLatencyMs: 800 });
+    expect(cfg.settings).toEqual({ timeoutMs: 5000, retentionDays: 3, incidentMinFailures: 1, incidentMinSuccesses: 3, degradedLatencyMs: 800 });
   });
 
   it("rejeita id duplicado citando o id", () => {
@@ -34,6 +35,10 @@ describe("parseConfig", () => {
 
   it.each([999, 30001, 0, -1, 1.5])("rejeita timeout fora da faixa: %d", (timeoutMs) => {
     expect(() => parseConfig({ settings: { timeoutMs }, targets: [target("x")] })).toThrow(/timeoutMs/);
+  });
+
+  it.each([0, 101, 1.5, "2"])("rejeita incidentMinSuccesses fora da faixa: %j", (incidentMinSuccesses) => {
+    expect(() => parseConfig({ settings: { incidentMinSuccesses }, targets: [target("x")] })).toThrow(/incidentMinSuccesses/);
   });
 
   it("aceita os extremos da faixa de timeout", () => {

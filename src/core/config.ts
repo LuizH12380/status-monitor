@@ -8,6 +8,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
   timeoutMs: 10_000,
   retentionDays: 7,
   incidentMinFailures: 2,
+  incidentMinSuccesses: 1,
   degradedLatencyMs: 2_000,
 });
 
@@ -15,6 +16,7 @@ const LIMITS: Record<keyof Settings, [min: number, max: number]> = {
   timeoutMs: [1_000, 30_000],
   retentionDays: [1, 30],
   incidentMinFailures: [1, 100],
+  incidentMinSuccesses: [1, 100],
   degradedLatencyMs: [1, 60_000],
 };
 

@@ -10,7 +10,7 @@ import {
 } from "../src/core/alerts.ts";
 import type { Incident, Status, Summary, TargetSummary } from "../src/core/types.ts";
 
-const settings = { timeoutMs: 10_000, retentionDays: 7, incidentMinFailures: 2, degradedLatencyMs: 2_000 };
+const settings = { timeoutMs: 10_000, retentionDays: 7, incidentMinFailures: 2, incidentMinSuccesses: 1, degradedLatencyMs: 2_000 };
 
 const ongoing: Incident = {
   start: "2026-12-07T10:00:00.000Z",
