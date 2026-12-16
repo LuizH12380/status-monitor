@@ -1,15 +1,6 @@
 {
   "version": 1,
   "checks": [
-    {"target":"example-com","t":"2026-12-09T17:09:12.249Z","ok":true,"status":200,"latencyMs":114},
-    {"target":"github-status","t":"2026-12-09T17:09:12.289Z","ok":true,"status":200,"latencyMs":103},
-    {"target":"cloudflare-dns","t":"2026-12-09T17:09:12.289Z","ok":true,"status":200,"latencyMs":189},
-    {"target":"example-com","t":"2026-12-09T17:11:55.955Z","ok":true,"status":200,"latencyMs":123},
-    {"target":"github-status","t":"2026-12-09T17:11:55.991Z","ok":true,"status":200,"latencyMs":131},
-    {"target":"cloudflare-dns","t":"2026-12-09T17:11:55.992Z","ok":true,"status":200,"latencyMs":149},
-    {"target":"example-com","t":"2026-12-09T17:14:46.828Z","ok":true,"status":200,"latencyMs":141},
-    {"target":"github-status","t":"2026-12-09T17:14:46.861Z","ok":true,"status":200,"latencyMs":75},
-    {"target":"cloudflare-dns","t":"2026-12-09T17:14:46.863Z","ok":true,"status":200,"latencyMs":109},
     {"target":"example-com","t":"2026-12-10T04:26:11.241Z","ok":true,"status":200,"latencyMs":69},
     {"target":"github-status","t":"2026-12-10T04:26:11.277Z","ok":true,"status":200,"latencyMs":120},
     {"target":"cloudflare-dns","t":"2026-12-10T04:26:11.278Z","ok":true,"status":200,"latencyMs":92},
@@ -39,6 +30,9 @@
     {"target":"cloudflare-dns","t":"2026-12-16T03:22:08.021Z","ok":true,"status":200,"latencyMs":123},
     {"target":"example-com","t":"2026-12-16T14:41:57.365Z","ok":true,"status":200,"latencyMs":80},
     {"target":"github-status","t":"2026-12-16T14:41:57.391Z","ok":true,"status":200,"latencyMs":120},
-    {"target":"cloudflare-dns","t":"2026-12-16T14:41:57.392Z","ok":true,"status":200,"latencyMs":107}
+    {"target":"cloudflare-dns","t":"2026-12-16T14:41:57.392Z","ok":true,"status":200,"latencyMs":107},
+    {"target":"example-com","t":"2026-12-16T22:27:29.908Z","ok":true,"status":200,"latencyMs":135},
+    {"target":"github-status","t":"2026-12-16T22:27:29.969Z","ok":true,"status":200,"latencyMs":257},
+    {"target":"cloudflare-dns","t":"2026-12-16T22:27:29.970Z","ok":true,"status":200,"latencyMs":133}
   ]
 }
