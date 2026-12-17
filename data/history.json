@@ -33,6 +33,9 @@
     {"target":"cloudflare-dns","t":"2026-12-16T14:41:57.392Z","ok":true,"status":200,"latencyMs":107},
     {"target":"example-com","t":"2026-12-16T22:27:29.908Z","ok":true,"status":200,"latencyMs":135},
     {"target":"github-status","t":"2026-12-16T22:27:29.969Z","ok":true,"status":200,"latencyMs":257},
-    {"target":"cloudflare-dns","t":"2026-12-16T22:27:29.970Z","ok":true,"status":200,"latencyMs":133}
+    {"target":"cloudflare-dns","t":"2026-12-16T22:27:29.970Z","ok":true,"status":200,"latencyMs":133},
+    {"target":"example-com","t":"2026-12-17T02:40:19.111Z","ok":true,"status":200,"latencyMs":102},
+    {"target":"github-status","t":"2026-12-17T02:40:19.173Z","ok":true,"status":200,"latencyMs":44},
+    {"target":"cloudflare-dns","t":"2026-12-17T02:40:19.174Z","ok":true,"status":200,"latencyMs":89}
   ]
 }
